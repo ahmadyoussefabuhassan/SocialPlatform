@@ -15,8 +15,8 @@ namespace SocialPlatform.Application.Interface
         Task<Result<CommentsDto>> GetCommentById(int commentId);
         Task<int> GetCuontCommentsByUserAsync(int userId);
         Task<Result<CommentsDto>> AddCommentsAsync(CreateCommentsDto comment, int userId);
-        Task DeleteCommentsAsync(int commentId);
-        Task<Result<CommentsDto>> UpdateCommentsAsync(int commentId, UpdateCommentsDto dto);
+        Task DeleteCommentsAsync(int commentId, int userId, bool isAdmin);
+        Task<Result<CommentsDto>> UpdateCommentsAsync(int commentId, UpdateCommentsDto dto, int userId, bool isAdmin);
         Task<Result<IEnumerable<CommentsDto>>> GetAllCommentsAsync();
 
     }

@@ -37,13 +37,14 @@ namespace SocialPlatform.Application.Services
             }
         }
 
-        public async Task DeleteCommentsAsync(int commentId)
+        public async Task DeleteCommentsAsync(int commentId, int userId, bool isAdmin)
         {
-          var comment = await _commentsRepository.GetByIdAsync(commentId);
+            var comment = await _commentsRepository.GetByIdAsync(commentId);
             if (comment == null)
-                    throw new KeyNotFoundException("Comment not found");
+                throw new KeyNotFoundException("Comment not found");
+            if (!isAdmin && comment.UserId != userId)
+                throw new UnauthorizedAccessException("You cannot delete another user's comment.");
             await _commentsRepository.DeleteAsync(commentId);
-
         }
 
         public async Task<Result<IEnumerable<CommentsDto>>> GetAllCommentsAsync()
@@ -93,13 +94,16 @@ namespace SocialPlatform.Application.Services
             return count;
         }
 
-        public async Task<Result<CommentsDto>> UpdateCommentsAsync(int commentId, UpdateCommentsDto dto)
+        public async Task<Result<CommentsDto>> UpdateCommentsAsync(int commentId, UpdateCommentsDto dto, int userId, bool isAdmin)
         {
             try
             {
                 var comment = await _commentsRepository.GetByIdAsync(commentId);
                 if (comment == null)
                     return new Result<CommentsDto>(false, null, "Comment not found");
+                if (!isAdmin && comment.UserId != userId)
+                    return new Result<CommentsDto>(false, null, "Forbidden");
+
                 _mapper.Map(dto, comment);
                 comment.UpdatedAt = DateTime.Now;
                 await _commentsRepository.UpdateAsync(comment);
@@ -109,7 +113,6 @@ namespace SocialPlatform.Application.Services
             {
                 return new Result<CommentsDto>(false, null, ex.Message);
             }
-
         }
     }
 }

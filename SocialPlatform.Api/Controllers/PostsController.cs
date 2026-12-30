@@ -51,20 +51,43 @@ namespace SocialPlatform.Api.Controllers
         [Authorize]
         public async Task<IActionResult> UpdatePost(int postId, [FromBody] CreatePostsDto dto)
         {
-            var updatedPost = await _postService.UpdatePostsAsync(postId, dto);
-            if (updatedPost == null)
-                return NotFound("Post not found");
+            var userId = GetCurrentUserId();
+            if (userId == null)
+                return Unauthorized();
+
+            var updatedPost = await _postService.UpdatePostsAsync(postId, dto, userId.Value, User.IsInRole("Admin"));
+            if (!updatedPost.Success)
+            {
+                if (updatedPost.Error == "Forbidden")
+                    return Forbid();
+                if (updatedPost.Error == "Post not Found")
+                    return NotFound(updatedPost.Error);
+                return BadRequest(updatedPost.Error ?? updatedPost.Message);
+            }
+
             return Ok(updatedPost);
         }
         [HttpDelete("{postId}")]
         [Authorize]
         public async Task<IActionResult> DeletePost(int postId)
         {
-            var post = await _postService.GetPostsAsync(postId);
-            if (post == null)
+            var userId = GetCurrentUserId();
+            if (userId == null)
+                return Unauthorized();
+
+            try
+            {
+                await _postService.DeletePostsAsync(postId, userId.Value, User.IsInRole("Admin"));
+                return NoContent();
+            }
+            catch (KeyNotFoundException)
+            {
                 return NotFound("Post not found");
-            await _postService.DeletePostsAsync(postId);
-            return NoContent();
+            }
+            catch (UnauthorizedAccessException)
+            {
+                return Forbid();
+            }
         }
     }
 }

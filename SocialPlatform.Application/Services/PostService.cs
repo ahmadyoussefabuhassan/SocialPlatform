@@ -23,7 +23,7 @@ namespace SocialPlatform.Application.Services
             try
             {
                 var post = _mapper.Map<Posts>(dto);
-                post.Id = userId;
+                post.UserId = userId;
                 post.CreatedAt = DateTime.Now;
                 await _postRepository.AddAsync(post);
                 return new Result<PostsDto>(true, _mapper.Map<PostsDto>(post));
@@ -34,11 +34,13 @@ namespace SocialPlatform.Application.Services
             }
         }
 
-        public async Task DeletePostsAsync(int postId)
+        public async Task DeletePostsAsync(int postId, int userId, bool isAdmin)
         {
-            var post =  await _postRepository.GetByIdAsync(postId);
+            var post = await _postRepository.GetByIdAsync(postId);
             if (post == null)
                 throw new KeyNotFoundException("Post not found");
+            if (!isAdmin && post.UserId != userId)
+                throw new UnauthorizedAccessException("You cannot delete another user's post.");
             await _postRepository.DeleteAsync(postId);
         }
 
@@ -88,22 +90,23 @@ namespace SocialPlatform.Application.Services
             }
         }
 
-        public async Task<Result<PostsDto>> UpdatePostsAsync(int postId, CreatePostsDto dto)
+        public async Task<Result<PostsDto>> UpdatePostsAsync(int postId, CreatePostsDto dto, int userId, bool isAdmin)
         {
             try
             {
-               var post =  await _postRepository.GetByIdAsync(postId);
-               if (post == null)
-                   return new Result<PostsDto>(false, null, "Post not Found");
+                var post = await _postRepository.GetByIdAsync(postId);
+                if (post == null)
+                    return new Result<PostsDto>(false, null, "Post not Found");
+                if (!isAdmin && post.UserId != userId)
+                    return new Result<PostsDto>(false, null, "Forbidden");
 
                 _mapper.Map(dto, post);
                 post.UpdatedAt = DateTime.Now;
                 await _postRepository.UpdateAsync(post);
-                return new Result<PostsDto>(true , _mapper.Map<PostsDto>(post));
+                return new Result<PostsDto>(true, _mapper.Map<PostsDto>(post));
             }
             catch (Exception ex)
             {
-
                 return new Result<PostsDto>(false, null, ex.Message);
             }
         }
