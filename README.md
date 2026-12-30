@@ -1,81 +1,86 @@
 # Social Platform API
 
-![.NET 8](https://img.shields.io/badge/.NET-8.0-512BD4?logo=dotnet)
-![Architecture](https://img.shields.io/badge/Architecture-Clean%20Architecture-0EA5E9)
-![Database](https://img.shields.io/badge/Database-SQL%20Server-CC2927?logo=microsoftsqlserver)
-
-A RESTful API for a social networking platform, built with ASP.NET Core 8. The project demonstrates layered backend architecture, account security, and content-management workflows.
+SocialPlatform is a C# REST API built with **ASP.NET Core 8**. It uses separate API, Application, Domain, and Infrastructure projects and provides user, post, comment, authentication, and token-revocation workflows.
 
 ## Features
-### Authentication and Account Security
-- User management with ASP.NET Core Identity.
-- JWT authentication with tokens tracked in the database.
-- Token revocation on logout.
-- Middleware checks for inactive tokens and banned users.
-- Role-based access for administrators and users.
+- User registration, login, profile retrieval and profile update.
+- JWT authentication and logout with token tracking / revocation.
+- Authenticated post listing, search, creation, update and deletion.
+- Authenticated comment listing, retrieval, creation, update and deletion.
+- Comment counts by post and by current user.
+- An administrator-only endpoint to delete a user account.
+- SQL Server persistence through Entity Framework Core and ASP.NET Core Identity.
 
-### Architecture
-- Clean Architecture with Domain, Application, Infrastructure, and API layers.
-- Repository Pattern and Result Pattern.
-- DTOs and AutoMapper.
-- Startup data seeding for roles and the initial administrator account.
+## Architecture
+- **SocialPlatform.Api** — controllers, JWT configuration, middleware, Swagger and startup.
+- **SocialPlatform.Application** — DTOs, service interfaces, mapping and application services.
+- **SocialPlatform.Domain** — user, post, comment, refresh-token and user-ban entities, enums and repository contracts.
+- **SocialPlatform.Infrastructure** — DbContext, EF Core migrations, repositories and JWT token service.
 
-### Social Features
-- Registration, login, and profile management.
-- Create, update, list, and delete posts and comments.
-- User-engagement statistics.
-- Administrative ban and unban workflows with ban history.
+## Technology
+- .NET 8, C#, ASP.NET Core Web API
+- Entity Framework Core 8, SQL Server
+- ASP.NET Core Identity and JWT Bearer
+- AutoMapper
+- Swagger / OpenAPI
 
-## Tech Stack
-| Area | Technology |
-|---|---|
-| Framework | ASP.NET Core 8 |
-| Language | C# |
-| Database | SQL Server |
-| ORM | Entity Framework Core (Code First) |
-| Mapping | AutoMapper |
-| Authentication | ASP.NET Core Identity, JWT |
-| API documentation | Swagger / OpenAPI |
+## API routes verified in controllers
+| Method | Route | Access |
+|---|---|---|
+| POST | /api/Auth/register | Public |
+| POST | /api/Auth/login | Public |
+| GET | /api/Auth | Authenticated |
+| PATCH | /api/Auth | Authenticated |
+| POST | /api/Auth/logout | Authenticated |
+| DELETE | /api/Auth/{userId} | Admin role |
+| GET | /api/Posts | Authenticated |
+| GET | /api/Posts/{postId} | Admin role |
+| GET | /api/Posts/search?content=... | Authenticated |
+| POST | /api/Posts | Authenticated |
+| PUT | /api/Posts/{postId} | Authenticated |
+| DELETE | /api/Posts/{postId} | Authenticated |
+| GET | /api/Comments | Authenticated |
+| GET | /api/Comments/{commentId} | Authenticated |
+| POST | /api/Comments | Authenticated |
+| PUT | /api/Comments/{commentId} | Authenticated |
+| DELETE | /api/Comments/{commentId} | Authenticated |
+| GET | /api/Comments/count/post/{postId} | Authenticated |
+| GET | /api/Comments/count/my-comments | Authenticated |
 
-## Database Model
-The documented model includes users, posts, comments, refresh tokens, and user-ban records.
-
-## Getting Started
-### Prerequisites
+## Run locally
+### Requirements
 - .NET 8 SDK
 - SQL Server
-- Visual Studio 2022 or VS Code
+- Visual Studio 2022 or .NET CLI
 
-### Setup
-1. Clone this repository:
+### Steps
+1. Clone:
    ```bash
    git clone https://github.com/ahmadyoussefabuhassan/SocialPlatform.git
    cd SocialPlatform
    ```
-2. Configure a local SQL Server connection string in the API project's local `appsettings.json`.
-3. Store JWT settings and other credentials in user-secrets or environment variables.
+2. Configure ConnectionStrings:DefaultConnection and JWT:Key / Issuer / Audience through private user-secrets or environment variables.
+3. Restore and build:
+   ```bash
+   dotnet restore SocialPlatform.sln
+   dotnet build SocialPlatform.sln
+   ```
 4. Apply migrations:
    ```bash
-   dotnet ef database update
+   dotnet ef database update --project SocialPlatform.Infrastructure --startup-project SocialPlatform.Api
    ```
-5. Run the API:
+5. Run:
    ```bash
-   dotnet run
+   dotnet run --project SocialPlatform.Api
    ```
-6. Open Swagger to explore the API.
+6. Open Swagger at /swagger on the local API URL.
 
-## API Endpoints Snapshot
-| Feature | Method | Endpoint |
-|---|---|---|
-| Login | POST | `/api/User/login` |
-| Logout | POST | `/api/User/logout` |
-| Ban user | POST | `/api/UserBans` |
-| Ban history | GET | `/api/UserBans/{userId}` |
-| Create post | POST | `/api/Posts` |
-| Search posts | GET | `/api/Posts/search` |
-
-## Security Notice
-Default test administrator credentials have intentionally been removed from this public README. Do not publish real passwords, tokens, connection strings, or email credentials. If any credential previously shown in this README is still active, rotate it; removing it from the latest version does not erase earlier Git history.
+## Security and code-review notes
+- The currently committed JWT key is weak and public. Rotate it and use a randomly generated high-entropy secret stored outside Git.
+- The post update and delete actions are authenticated but their controller methods do not show ownership checks; verify authorization in the service layer before production.
+- The token middleware performs its own token validation; review its relationship with the configured JwtBearer validation and expired/revoked token behavior.
+- Never commit passwords, JWT keys or database credentials.
 
 ---
-Author: Ahmad Youssef Abu Hassan.
+
+Maintainer: Ahmad Youssef Abu Hassan.
