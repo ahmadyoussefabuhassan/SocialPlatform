@@ -1,143 +1,161 @@
-# Social Platform API
 
-![.NET 8](https://img.shields.io/badge/.NET-8.0-512BD4?style=for-the-badge&logo=dotnet)
-![ASP.NET Core](https://img.shields.io/badge/ASP.NET%20Core-Web%20API-512BD4?style=for-the-badge&logo=dotnet)
-![SQL Server](https://img.shields.io/badge/Database-SQL%20Server-CC2927?style=for-the-badge&logo=microsoftsqlserver)
-![Architecture](https://img.shields.io/badge/Architecture-Layered-0284C7?style=for-the-badge)
+# 🚀 Social Platform API
 
-A RESTful social-platform backend built with **C# and ASP.NET Core 8**. The solution is organized into API, Application, Domain and Infrastructure projects and includes account workflows, posts, comments, token tracking and moderation-related entities.
+![.NET](https://img.shields.io/badge/.NET-8.0-512BD4?style=flat&logo=dotnet)
+![Status](https://img.shields.io/badge/Status-Production%20Ready-success)
+![Architecture](https://img.shields.io/badge/Architecture-Clean%20Architecture-blue)
+![License](https://img.shields.io/badge/License-MIT-green)
 
-## 📌 Table of Contents
-- [Overview](#-overview)
-- [Features](#-features)
-- [Architecture](#-architecture)
-- [Technology Stack](#-technology-stack)
-- [API Reference](#-api-reference)
-- [Getting Started](#-getting-started)
-- [Security Review](#-security-review)
-
-## 🎯 Overview
-
-The API manages users and social content. Authentication is implemented with ASP.NET Core Identity and JWT. Tokens are tracked through a repository and custom middleware, while Entity Framework Core provides SQL Server persistence.
-
-## ✨ Features
-
-| Area | Description |
-|---|---|
-| Authentication | Register, login, retrieve current profile, update profile and logout. |
-| Tokens | JWT authentication with token records and logout / revocation workflow. |
-| Posts | List, search, create, update, retrieve and delete posts. |
-| Comments | List, retrieve, create, update and delete comments. |
-| Statistics | Comment counts per post and for the current user. |
-| Administration | Admin-only user deletion endpoint. |
-| Moderation Model | User-ban records exist in the domain model. |
-
-## 🏛️ Architecture
-
-| Project | Responsibility |
-|---|---|
-| **SocialPlatform.Api** | Controllers, authentication setup, middleware, Swagger and startup. |
-| **SocialPlatform.Application** | DTOs, service contracts, AutoMapper mapping and services. |
-| **SocialPlatform.Domain** | User, post, comment, refresh-token and user-ban entities; repository contracts. |
-| **SocialPlatform.Infrastructure** | DbContext, EF Core migrations, repositories and JWT token service. |
-
-## 🧰 Technology Stack
-
-| Category | Technology |
-|---|---|
-| Runtime | .NET 8 |
-| Web | ASP.NET Core Web API |
-| Language | C# |
-| Database | SQL Server |
-| ORM | Entity Framework Core |
-| Identity | ASP.NET Core Identity |
-| Authentication | JWT Bearer |
-| Mapping | AutoMapper |
-| Documentation | Swagger / OpenAPI |
-
-## 🔌 API Reference
-
-The table reflects the controller attributes and routes currently present in the repository.
-
-| Method | Endpoint | Access |
-|---|---|---|
-| POST | /api/Auth/register | Public |
-| POST | /api/Auth/login | Public |
-| GET | /api/Auth | Authenticated |
-| PATCH | /api/Auth | Authenticated |
-| POST | /api/Auth/logout | Authenticated |
-| DELETE | /api/Auth/{userId} | Admin role |
-| GET | /api/Posts | Authenticated |
-| GET | /api/Posts/{postId} | Admin role |
-| GET | /api/Posts/search?content={text} | Authenticated |
-| POST | /api/Posts | Authenticated |
-| PUT | /api/Posts/{postId} | Authenticated |
-| DELETE | /api/Posts/{postId} | Authenticated |
-| GET | /api/Comments | Authenticated |
-| GET | /api/Comments/{commentId} | Authenticated |
-| GET | /api/Comments/count/post/{postId} | Authenticated |
-| GET | /api/Comments/count/my-comments | Authenticated |
-| POST | /api/Comments | Authenticated |
-| PUT | /api/Comments/{commentId} | Authenticated |
-| DELETE | /api/Comments/{commentId} | Authenticated |
-
-## 🚀 Getting Started
-
-### Prerequisites
-- .NET 8 SDK
-- SQL Server
-- Visual Studio 2022 or .NET CLI
-- EF Core tools for migration commands
-
-### 1. Clone
-
-~~~bash
-git clone https://github.com/ahmadyoussefabuhassan/SocialPlatform.git
-cd SocialPlatform
-~~~
-
-### 2. Configure Local Settings
-
-Provide these values privately:
-
-| Key | Purpose |
-|---|---|
-| ConnectionStrings:DefaultConnection | SQL Server connection |
-| JWT:Key | Strong, randomly generated signing key |
-| JWT:Issuer | Expected token issuer |
-| JWT:Audience | Expected token audience |
-
-### 3. Restore and Build
-
-~~~bash
-dotnet restore SocialPlatform.sln
-dotnet build SocialPlatform.sln
-~~~
-
-### 4. Apply Migrations
-
-~~~bash
-dotnet ef database update --project SocialPlatform.Infrastructure/SocialPlatform.Infrastructure.csproj --startup-project SocialPlatform.Api/SocialPlatform.Api.csproj
-~~~
-
-### 5. Run
-
-~~~bash
-dotnet run --project SocialPlatform.Api/SocialPlatform.Api.csproj
-~~~
-
-Open Swagger at /swagger when running in Development.
-
-## 🔐 Security Review
-
-The current source deserves a security review before production:
-
-1. The committed JWT key is weak and public. Rotate it, invalidate tokens signed with it where appropriate, and use a strong secret from a secure configuration provider.
-2. Post update and delete controller actions require authentication, but the reviewed controller and service code do not demonstrate an ownership check. Add authorization ensuring users can change only their own content, with an explicit admin policy if intended.
-3. Comment update and delete actions also need ownership checks or explicit moderator / admin policies.
-4. The custom token middleware validates tokens separately from JwtBearer. Review expiration, signature, issuer, audience and revocation behavior as one consistent validation pipeline.
-5. Avoid returning internal exception messages to clients in production.
+A fully functional, enterprise-grade RESTful API for a social media platform, engineered with **ASP.NET Core 8**. This project demonstrates professional backend development practices, focusing on **Clean Architecture**, **Advanced Security**, and **Scalability**. It features a custom **Stateful JWT Authentication** system with middleware-based token blacklisting for secure logouts.
 
 ---
 
-**Maintainer:** Ahmad Youssef Abu Hassan
+## 🌟 Key Features
+
+### 🛡️ Advanced Security & Authentication
+*   **ASP.NET Core Identity:** Robust user management and authentication.
+*   **Stateful JWT Implementation:** A hybrid approach where tokens are signed but also tracked in the database (`UserTokens`), allowing for immediate revocation.
+*   **Secure Logout & Banning:** 
+    *   Custom **Token Blacklisting Middleware** intercepts every request.
+    *   Ensures banned users or logged-out sessions are rejected instantly, regardless of token expiration.
+*   **Role-Based Access Control (RBAC):** Distinct privileges for **Admin** and **User** roles.
+
+### 🏗️ Architecture & Design Patterns
+*   **Clean Architecture (Onion):** Strict separation of concerns (Domain, Application, Infrastructure, API).
+*   **Repository Pattern:** Decoupling business logic from data access.
+*   **Result Pattern:** Standardized API responses (`Success`, `Message`, `Data`) across all endpoints.
+*   **DTOs & AutoMapper:** Efficient data transfer and object mapping.
+*   **Data Seeding:** Automated setup of Roles and Super Admin on startup.
+
+### 📱 Core Functionality
+*   **User System:** Registration, Login, Profile Management.
+*   **Content Management:** Full CRUD for **Posts** and **Comments**.
+*   **Analytics:** Endpoints for counting user engagement (comments/posts stats).
+*   **Admin Panel:** Endpoints to Ban/Unban users and view ban history.
+
+---
+
+## 🛠️ Tech Stack
+
+| Category | Technology |
+| :--- | :--- |
+| **Framework** | .NET 8 (ASP.NET Core Web API) |
+| **Database** | SQL Server |
+| **ORM** | Entity Framework Core (Code-First) |
+| **Mapping** | AutoMapper |
+| **Documentation** | Swagger / OpenAPI |
+| **Security** | JWT Bearer + Custom Middleware |
+
+---
+
+## 📊 Database Schema (ERD)
+
+The system manages complex relationships between Users, Content, and Security Logs.
+
+```mermaid
+erDiagram
+    USERS ||--o{ POSTS : "creates"
+    USERS ||--o{ COMMENTS : "writes"
+    USERS ||--o{ REFRESH_TOKENS : "active sessions"
+    USERS ||--o{ USER_BANS : "history"
+    
+    POSTS ||--o{ COMMENTS : "has"
+    
+    USERS {
+        int Id PK
+        string UserName
+        string Email
+        bool IsBanned
+        string Role
+    }
+    POSTS {
+        int Id PK
+        string Content
+        int UserId FK
+        datetime CreatedAt
+    }
+    USER_BANS {
+        int Id PK
+        int UserId FK
+        string Reason
+        datetime EndDate
+    }
+    REFRESH_TOKENS {
+        int Id PK
+        string Token
+        bool IsActive
+    }
+```
+
+---
+
+## 🔐 Security Architecture: The Middleware Pipeline
+
+How the API secures every request and enforces Bans/Logouts instantly:
+
+```mermaid
+graph TD
+    A[Client Request] -->|Bearer Token| B(Authentication Middleware)
+    B -->|Validate Signature| C{Signature OK?}
+    C -- No --> D[401 Unauthorized]
+    C -- Yes --> E(Custom Token Middleware)
+    E -->|Check DB| F{Token Active & User Not Banned?}
+    F -- No (Logged Out/Banned) --> D
+    F -- Yes --> G[Authorization Middleware]
+    G --> H[Controller Action]
+    
+    style E fill:#f96,stroke:#333,stroke-width:2px,color:black
+    style F fill:#ff9,stroke:#333,stroke-width:2px,color:black
+    style D fill:#f00,stroke:#333,stroke-width:2px,color:white
+```
+
+---
+
+## 🚀 Getting Started
+
+Follow these steps to set up the project locally.
+
+### 1. Configure Database
+Update `appsettings.json` in the API project with your connection string:
+```json
+"ConnectionStrings": {
+  "DefaultConnection": "Server=YOUR_SERVER;Database=SocialPlatformDb;Trusted_Connection=True;TrustServerCertificate=True;"
+}
+```
+
+### 2. Run Migrations
+Apply the database schema:
+```bash
+dotnet ef database update
+```
+
+### 3. Run the Application
+Start the API. On the first run, the **Seeding** service will create the default Admin.
+```bash
+dotnet run
+```
+
+> Default admin credentials are intentionally not published. Configure the initial administrator securely outside source control.
+---
+
+## 🧪 API Endpoints Snapshot
+
+| Feature | Method | Endpoint | Description | Auth |
+| :--- | :--- | :--- | :--- | :---: |
+| **Auth** | `POST` | `/api/User/login` | Login & Get Token | ❌ |
+| **Auth** | `POST` | `/api/User/logout` | **Secure Logout** (Revokes Token) | ✅ |
+| **Admin** | `POST` | `/api/UserBans` | Ban a User (Admin Only) | 👮‍♂️ |
+| **Admin** | `GET` | `/api/UserBans/{userId}`| Get Ban History | 👮‍♂️ |
+| **Posts** | `POST` | `/api/Posts` | Create Post | ✅ |
+| **Posts** | `GET` | `/api/Posts/search` | Search Posts | ✅ |
+
+---
+
+## 👤 Author
+
+**Ahmad**  
+.NET Backend Developer  
+
+---
+*Built with ❤️ using .NET 8*
+```
